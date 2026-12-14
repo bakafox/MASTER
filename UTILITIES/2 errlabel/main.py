@@ -49,20 +49,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _print_outputs(output_dir: Path) -> None:
-    print("\nТы большой(-ая) молодец! Результаты сохранены в:", output_dir.resolve())
-    print("  output_true.txt             - оригинальный текст после склейки всех строк")
-    print("  output_pred.txt             - OCR после склейки всех строк")
-    print("  output_mask.txt             - маска для выровненных файлов")
-    print("  output_true_aligned.txt     - оригинал с ∅ в позициях вставок OCR")
-    print("  output_pred_aligned.txt     - OCR с ∅ в позициях пропусков OCR")
-    print("  output_errors.csv           - отдельные ошибки с привязкой к строке Excel")
-    print("  output_summary.csv          - общая статистика по обработанному набору")
-    print(
-        "Файлы строк группируются по префиксам имён изображений;\n",
-        "Маска индексируется по output_true.txt и output_pred.txt."
-    )
-
 def _save_checkpoint(
     reviewed: list[ReviewedFragment],
     output_dir: Path,
@@ -116,6 +102,7 @@ def main(argv: list[str] | None = None) -> int:
 
             reviewed.append(result)
             _save_checkpoint([result], args.o, args.excel.name, append=(args.j > 1))
+
             previous_by_document[fragment.document_id] = fragment
             _save_checkpoint(reviewed, args.o, args.excel.name, append=(args.j > 1))
 
@@ -126,8 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     except (KeyboardInterrupt, EOFError):
         _save_checkpoint(reviewed, args.o, args.excel.name, append=(args.j > 1))
         print(
-            f"\nДелать перерывы это ОК! Результаты сохранены в:"
-            f"{args.o.resolve()}.",
+            f"\nДелать перерывы это ОК! Результаты сохранены в {args.o.resolve()}.",
             file=sys.stderr,
         )
         return 130
@@ -138,7 +124,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     _save_checkpoint(reviewed, args.o, args.excel.name, append=(args.j > 1))
-    _print_outputs(args.o)
+    print(f"\nТы большой(-ая) молодец!!! Результаты сохранены в: {args.o.resolve()}")
+    print("  output_true.txt - оригинальный текст после склейки всех строк")
+    print("  output_pred.txt - текст OCR после склейки всех строк")
+    print("  output_mask.txt - маска ошибок OCR относительно оригинала")
+    print("Файлы строк группируются по префиксам имён изображений.\n")
     return 0
 
 

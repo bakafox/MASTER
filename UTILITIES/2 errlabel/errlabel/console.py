@@ -26,6 +26,7 @@ def show_alignment(
         print("\nОперации: " + ", ".join(
             f"{key}={value}" for key, value in sorted(counts.items())
         ))
+
     if words_gt != words_pred:
         print("ВНИМАНИЕ: количество слов различается; проверьте выравнивание вручную.")
 
@@ -33,10 +34,7 @@ def show_alignment(
         len(fragment.ground_truth), len(fragment.prediction), 1
     )
     if relative_distance >= 0.30:
-        print(
-            "ВНИМАНИЕ: высокая доля правок "
-            f"({relative_distance:.1%}); выравнивание может быть неоднозначным."
-        )
+        print(f"ВНИМАНИЕ: высокая доля правок ({relative_distance:.1%}); будьте внимательны!")
 
 
 def ask_manual_mask(alignment: Alignment) -> str:
@@ -51,6 +49,7 @@ def ask_manual_mask(alignment: Alignment) -> str:
     while True:
         mask = input("MASK> ")
         invalid = sorted(set(mask) - allowed)
+
         if invalid:
             print(f"Недопустимые символы: {invalid!r}")
             continue
@@ -63,4 +62,5 @@ def ask_manual_mask(alignment: Alignment) -> str:
         if len(mask) < len(alignment.true_aligned):
             print("Маска не может быть короче выровненного оригинала.")
             continue
+
         return mask

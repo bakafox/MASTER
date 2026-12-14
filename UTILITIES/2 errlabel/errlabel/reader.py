@@ -6,16 +6,28 @@ from openpyxl import load_workbook
 from .models import Fragment
 
 
-def cell_text(value: object) -> str:
+DELATINIZE = {
+    'A': 'А', 'B': 'В', 'C': 'С', 'E': 'Е', 'H': 'Н', 'K': 'К',
+    'M': 'М', 'O': 'О', 'P': 'Р', 'T': 'Т', 'X': 'Х', 'Y': 'У',
+    'I': 'І', 'a': 'а', 'c': 'с', 'e': 'е', 'o': 'о', 'p': 'р',
+    'n': 'п', 'b': 'ь', 'w': 'ш', 'x': 'х', 'y': 'у', 'i': 'і',
+}
+
+
+def read_cell_text(value: object) -> str:
     if value is None:
-        return ""
+        return ''
+
     if isinstance(value, float) and value.is_integer():
         value = int(value)
-    return html.unescape(str(value)).replace("\r\n", "\n").replace("\r", "\n")
+
+    text = html.unescape(str(value)).replace("\r\n", "\n").replace("\r", "\n")
+
+    return re.sub(r'[ABCEHKMOPTXYIaceopnbwxyi]', lambda m: DELATINIZE[m.group(0)], text)
 
 
 def normalize_header(value: object) -> str:
-    return re.sub(r"\s+", "_", cell_text(value).strip().lower())
+    return re.sub(r"\s+", "_", read_cell_text(value).strip().lower())
 
 
 def read_excel(
@@ -84,9 +96,9 @@ def read_excel(
             if not row:
                 continue
 
-            file_name = cell_text(row[indexes["file"]]).strip()
-            true_text = cell_text(row[indexes["ground_truth"]])
-            pred_text = cell_text(row[indexes["raw_prediction"]])
+            file_name = read_cell_text(row[indexes["file"]]).strip()
+            true_text = read_cell_text(row[indexes["ground_truth"]])
+            pred_text = read_cell_text(row[indexes["raw_prediction"]])
             # print((file_name, true_text, pred_text))
 
             if not file_name and not true_text and not pred_text:
