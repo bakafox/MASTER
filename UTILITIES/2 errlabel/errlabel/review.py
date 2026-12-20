@@ -9,7 +9,7 @@ def _parse_command(command: str, has_previous: bool) -> tuple[str, str]:
         return ("invalid", "invalid")
 
     join_choice, mask_choice = command
-    valid_joins = "FRG" if has_previous else "."
+    valid_joins = "FRG" if has_previous else ".'"
     if join_choice not in valid_joins or mask_choice not in "FR":
         return ("invalid", "invalid")
     return join_choice, mask_choice
@@ -25,12 +25,15 @@ def review_fragment(
     show_alignment(fragment, alignment, row_index, total_rows)
 
     print('Введите двухсимвольную ЗАДАЧУ для исполнения.')
+
     has_previous = previous_fragment is not None
     if has_previous:
         print('\nСимвол 1 - склейка с ПРЕДЫДУЩИМ ФРАГМЕНТОМ:')
         print('  "f" - слитно, "r" - пробел, "g" - точка+пробел.')
     else:
-        print('\nСимвол 1: "." (нет предыдущего фрагмента).')
+        print('\nСимвол 1 - начало НОВОГО ФРАГМЕНТА:')
+        print('  "." - с маленькой буквы, "\'" - с большой буквы.')
+
     print('Символ 2 - действие с МАСКОЙ:')
     print('  "f" - принять автоматическую, "r" - задать вручную.')
 
@@ -45,7 +48,7 @@ def review_fragment(
             print("Неверная ЗАДАЧА, нужны ровно 2 символа (напр.: 'rf')")
             continue
 
-        separator_map = {".": ("", "first"), "F": ("", "join"), "R": (" ", "space"), "G": (". ", "dotspace")}
+        separator_map = {".": ("", "lower"), "'": ("", "upper"), "F": ("", "join"), "R": (" ", "space"), "G": (". ", "dotspace")}
         separator, separator_kind = separator_map[join_choice]
 
         if mask_choice == "R":

@@ -24,7 +24,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "-j",
         type=int,
-        default=1,
+        default=0,
         help="С какой строки начать (0 - попробовать начать с места прошлой остановки)",
     )
     parser.add_argument(
@@ -112,10 +112,13 @@ def main(argv: list[str] | None = None) -> int:
 
     except (KeyboardInterrupt, EOFError):
         _save_checkpoint(reviewed, args.o, args.excel.name, append=(args.j > 1))
-        print(
-            f"\nДелать перерывы это ОК! Результаты сохранены в {args.o.resolve()}.",
-            file=sys.stderr,
-        )
+
+        print(f"\nДелать перерывы это ОК! Результаты сохранены в: {args.o.resolve()}:")
+        print("  output_true.txt - оригинальный текст после склейки всех строк")
+        print("  output_pred.txt - текст OCR после склейки всех строк")
+        print("  output_mask.txt - маска ошибок OCR относительно оригинала")
+        print("Инф-ция о месте остановки записана в last_line.txt.\n")
+
         return 130
 
     except Exception as error:
@@ -124,11 +127,18 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     _save_checkpoint(reviewed, args.o, args.excel.name, append=(args.j > 1))
-    print(f"\nТы большой(-ая) молодец!!! Результаты сохранены в: {args.o.resolve()}")
+
+    print(f"\nТы большой(-ая) молодец!!! Результаты сохранены в: {args.o.resolve()}:")
     print("  output_true.txt - оригинальный текст после склейки всех строк")
     print("  output_pred.txt - текст OCR после склейки всех строк")
     print("  output_mask.txt - маска ошибок OCR относительно оригинала")
     print("Файлы строк группируются по префиксам имён изображений.\n")
+
+    try:
+        Path.unlink(Path(args.o.resolve()) / "last_line.txt") 
+    except FileNotFoundError:
+        pass
+
     return 0
 
 

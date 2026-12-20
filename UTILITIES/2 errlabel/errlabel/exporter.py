@@ -23,19 +23,31 @@ def _join_aligned(
     pieces: list[str] = []
 
     for index, item in enumerate(reviewed):
-        if (
-            index > 0
-            and item.separator_kind == "join"
-            and reviewed[index - 1].alignment.true_aligned.endswith("-")
-            and pieces
-            and pieces[-1]
-        ):
-            pieces[-1] = pieces[-1][:-1]
+        text = getattr(item.alignment, text_attribute)
+
+        if index > 0 and item.separator_kind == "join":
+            if reviewed[index - 1].alignment.true_aligned.endswith("-"):
+                if pieces and pieces[-1]:
+                    pieces[-1] = pieces[-1][:-1]
 
         if index > 0 or include_first_separator:
             pieces.append(item.separator_before)
 
-        pieces.append(getattr(item.alignment, text_attribute))
+        if item.separator_kind == "dotspace":
+            if text.startswith((".", ",", "-")):
+                text = "." + text[1:]
+
+        if item.separator_kind in ("lower", "upper", "dotspace"):
+            for char_index, char in enumerate(text):
+                if char.isalpha():
+                    text = (
+                        text[:char_index]
+                        + (char.lower() if item.separator_kind == "lower" else char.upper())
+                        + text[char_index + 1:]
+                    )
+                    break
+
+        pieces.append(text)
 
     return "".join(pieces)
 

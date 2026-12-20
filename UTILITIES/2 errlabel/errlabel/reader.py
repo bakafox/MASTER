@@ -22,12 +22,18 @@ def read_cell_text(value: object) -> str:
         value = int(value)
 
     text = html.unescape(str(value)).replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r'[ABCEHKMOPTXYIaceopnbwxyi]', lambda m: DELATINIZE[m.group(0)], text)
+    text = re.sub(r'\s+', ' ', text)
 
-    return re.sub(r'[ABCEHKMOPTXYIaceopnbwxyi]', lambda m: DELATINIZE[m.group(0)], text)
+    return text
 
 
 def normalize_header(value: object) -> str:
     return re.sub(r"\s+", "_", read_cell_text(value).strip().lower())
+
+
+def cap_after_dot(text: str) -> str:
+    return re.sub(r'(\.\s+)([а-яёіѣѳѵ])', lambda m: m.group(1) + m.group(2).upper(), text)
 
 
 def read_excel(

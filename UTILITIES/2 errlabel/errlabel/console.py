@@ -10,31 +10,31 @@ def show_alignment(
     words_gt = len(fragment.ground_truth.split())
     words_pred = len(fragment.prediction.split())
 
-    print("\n" + "=" * 60)
+    print("\n" + "=" * 62)
     print(f"СТРОКА {row_index}/{total_rows} (в Excel: {fragment.excel_row}) | {fragment.file}")
 
     print(f"Расстояние Левенштейна: {alignment.distance}")
     print(f'TRUE: "{alignment.true_aligned}" ({len(fragment.ground_truth.split())} слов)')
     print(f'PRED: "{alignment.pred_aligned}" ({len(fragment.prediction.split())} слов)')
-    print(f'MASK: "{alignment.mask}"')
+    print(f'MASK: "{alignment.mask}"\n')
 
     counts: dict[str, int] = {}
     for char in alignment.mask:
         if char not in (".", " ", "\n", "\t"):
             counts[char] = counts.get(char, 0) + 1
     if counts:
-        print("\nОперации: " + ", ".join(
+        print("Операции: " + ", ".join(
             f"{key}={value}" for key, value in sorted(counts.items())
         ))
 
     if words_gt != words_pred:
-        print("ВНИМАНИЕ: количество слов различается; проверьте выравнивание вручную.")
+        print("ВНИМАНИЕ! Количество слов различается, перепроверьте выравнивание и исправьте вручную.")
 
     relative_distance = alignment.distance / max(
         len(fragment.ground_truth), len(fragment.prediction), 1
     )
     if relative_distance >= 0.30:
-        print(f"ВНИМАНИЕ: высокая доля правок ({relative_distance:.1%}); будьте внимательны!")
+        print(f"ВНИМАНИЕ! Высокая доля правок ({relative_distance:.1%}), будьте внимательны.")
 
 
 def ask_manual_mask(alignment: Alignment) -> str:
